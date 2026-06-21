@@ -64,11 +64,14 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { status: "ok", service: "api-gateway" });
   }
 
+  // Strip only the "/api" prefix so the service's own path survives:
+  //   /api/users/u_1  -> user-service  /users/u_1
+  //   /api/orders     -> order-service /orders
   if (req.url.startsWith("/api/users")) {
-    return proxy(req, res, USER_SERVICE_URL, "/api/users");
+    return proxy(req, res, USER_SERVICE_URL, "/api");
   }
   if (req.url.startsWith("/api/orders")) {
-    return proxy(req, res, ORDER_SERVICE_URL, "/api/orders");
+    return proxy(req, res, ORDER_SERVICE_URL, "/api");
   }
 
   sendJson(res, 404, { error: "no route — use /api/users/* or /api/orders/*" });
